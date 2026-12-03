@@ -9,20 +9,49 @@ export const ROUNDS_PER_GAME = 10;
 export const SECONDS_PER_ROUND = 25;
 export const MAX_HEARTS = 3;
 export const HINT_COST = 15;
+// The difficulty curve: rounds 1-4 are warm-up words (25s), 5-7 tricky
+// (22s), 8-10 deep-lab words (20s). Longer, rarer words, less time.
+export const ROUNDS_PER_TIER = [4, 3, 3];
+export const SECONDS_PER_TIER = [25, 22, 20];
+export const TIER_NAMES = ['Warm-up', 'Getting tricky', 'Deep Lab'];
+
+export function tierOfRound(round) {
+  let left = round;
+  for (let t = 0; t < ROUNDS_PER_TIER.length; t++) {
+    if (left < ROUNDS_PER_TIER[t]) return t;
+    left -= ROUNDS_PER_TIER[t];
+  }
+  return ROUNDS_PER_TIER.length - 1;
+}
+
+export function secondsForRound(round) {
+  return SECONDS_PER_TIER[tierOfRound(round)];
+}
 
 /** A tiny deterministic shuffle so staged screenshots are reproducible. */
+function shuffleIndices(indices, next) {
+  const deck = [...indices];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
 export function shuffledDeck(seed) {
-  const deck = BLENDS.map((_, i) => i);
   let s = seed >>> 0 || 1;
   const next = () => {
     s = (s * 1664525 + 1013904223) >>> 0;
     return s / 4294967296;
   };
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(next() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
+  // Shuffle each tier on its own, then stack them: warm-up first,
+  // deep-lab words last, so the game gets harder as it goes.
+  const deck = [];
+  for (let t = 0; t < ROUNDS_PER_TIER.length; t++) {
+    const tierIndices = BLENDS.map((w, i) => (w.tier === t + 1 ? i : -1)).filter((i) => i >= 0);
+    deck.push(...shuffleIndices(tierIndices, next).slice(0, ROUNDS_PER_TIER[t]));
   }
-  return deck.slice(0, ROUNDS_PER_GAME).map((i) => BLENDS[i]);
+  return deck.map((i) => BLENDS[i]);
 }
 
 export function freshState(seed) {
@@ -36,7 +65,7 @@ export function freshState(seed) {
     bestStreak: 0,
     correct: 0,
     answered: 0,
-    timeLeft: SECONDS_PER_ROUND,
+    timeLeft: secondsForRound(0),
     guess: '',
     hintsUsed: 0,
     revealed: 0, // letters of the answer the hint has shown
@@ -114,7 +143,7 @@ export function advance(state) {
     return;
   }
   state.round += 1;
-  state.timeLeft = SECONDS_PER_ROUND;
+  state.timeLeft = secondsForRound(state.round);
   state.screen = 'play';
 }
 

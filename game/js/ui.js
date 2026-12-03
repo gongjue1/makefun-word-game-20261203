@@ -5,9 +5,11 @@
 // screenshots: the same code path a player walks, frozen mid-game.
 import {
   ROUNDS_PER_GAME,
-  SECONDS_PER_ROUND,
   MAX_HEARTS,
   HINT_COST,
+  TIER_NAMES,
+  tierOfRound,
+  secondsForRound,
   freshState,
   currentBlend,
   submitGuess,
@@ -45,6 +47,19 @@ function renderPlay() {
   $('score').textContent = state.score;
   $('streak').textContent = `🔥 ${state.streak}`;
   $('hearts').innerHTML = heartsRow(state.hearts);
+  const tier = tierOfRound(state.round);
+  const badge = $('tier-badge');
+  badge.textContent = TIER_NAMES[tier];
+  badge.className = `tier t${tier + 1}`;
+  $('round-wordlen').textContent = `${blend.blend.length} letters · ${secondsForRound(state.round)}s on the clock`;
+  const dots = $('round-dots');
+  dots.innerHTML = '';
+  for (let i = 0; i < ROUNDS_PER_GAME; i++) {
+    const dot = document.createElement('span');
+    dot.className = 'dot' + (i < state.round ? ' done' : i === state.round ? ' now' : '');
+    dot.textContent = i < state.round ? '✓' : i + 1;
+    dots.appendChild(dot);
+  }
   $('word-a').textContent = blend.a;
   $('def-a').textContent = blend.aDef;
   $('word-b').textContent = blend.b;
@@ -66,6 +81,7 @@ function renderGuess() {
     const tile = document.createElement('span');
     tile.className = 'tile';
     if (i < state.revealed) tile.classList.add('hinted');
+    if (shown[i] !== '·') tile.classList.add('filled');
     tile.textContent = shown[i] === '·' ? '' : shown[i].toUpperCase();
     tiles.appendChild(tile);
   }
@@ -73,9 +89,10 @@ function renderGuess() {
 }
 
 function renderTimer() {
+  const total = secondsForRound(state.round);
   const t = Math.max(0, state.timeLeft);
   $('timer-num').textContent = `${Math.ceil(t)}s`;
-  $('timer-fill').style.width = `${(t / SECONDS_PER_ROUND) * 100}%`;
+  $('timer-fill').style.width = `${(t / total) * 100}%`;
   $('timer-fill').classList.toggle('low', t <= 5);
 }
 
@@ -99,12 +116,42 @@ function stopTimer() {
   }
 }
 
+// A burst of coloured confetti over the feedback card on a good weld.
+function burstConfetti() {
+  const box = $('confetti');
+  box.innerHTML = '';
+  const colours = ['#ffd95e', '#1d6fb8', '#b3541e', '#58a05c', '#e2547a', '#7a5fd0'];
+  for (let i = 0; i < 28; i++) {
+    const piece = document.createElement('span');
+    piece.className = 'confetti-piece';
+    piece.style.left = `${8 + Math.random() * 84}%`;
+    piece.style.background = colours[i % colours.length];
+    piece.style.animationDelay = `${Math.random() * 0.25}s`;
+    piece.style.transform = `rotate(${Math.floor(Math.random() * 360)}deg)`;
+    box.appendChild(piece);
+  }
+}
+
 function renderFeedback() {
   const r = state.lastResult;
   show('feedback');
   stopTimer();
+  const card = document.querySelector('.feedback-card');
+  card.classList.remove('shake');
+  if (r.ok) {
+    burstConfetti();
+    $('fb-points').textContent = `+${r.points} pts`;
+    $('fb-points').className = 'fb-points good';
+  } else {
+    $('confetti').innerHTML = '';
+    $('fb-points').textContent = r.timedOut ? 'The timer beat you to it' : 'No points this round';
+    $('fb-points').className = 'fb-points bad';
+    // A visible shake so a wrong weld feels wrong, not silent.
+    void card.offsetWidth;
+    card.classList.add('shake');
+  }
   $('fb-title').textContent = r.ok
-    ? `✓ Welded! +${r.points} pts`
+    ? '✓ Welded!'
     : r.timedOut
       ? '⏰ Time ran out!'
       : '✗ Not quite — the weld broke';
@@ -214,32 +261,27 @@ function renderPlayHeads() {
 // ---- staged scenes for screenshots (?shot=...) ----
 function stageShot(shot) {
   if (shot === 'play') {
-    // Round 3, mid-guess: the first three letters typed, timer at 14s.
+    // Round 8, deep in the lab: a long tier-3 word, 8s left on a 20s
+    // clock, a 3-streak burning, four letters already typed.
     startGame(state);
     state.deck = freshState(7).deck;
-    state.round = 2;
-    state.score = 320;
-    state.streak = 2;
-    state.hearts = 3;
-    state.timeLeft = 14;
-    state.guess = currentBlend(state).blend.slice(0, 3);
+    state.round = 7;
+    state.score = 640;
+    state.streak = 3;
+    state.hearts = 2;
+    state.timeLeft = 8;
+    state.guess = currentBlend(state).blend.slice(0, 4);
     renderPlay();
-    state.timeLeft = 14; // renderPlay restarts the timer; freeze the display
+    state.timeLeft = 8; // renderPlay restarts the timer; freeze the display
     renderTimer();
     stopTimer();
     return;
   }
   if (shot === 'feedback') {
-    // Round 1, just welded: BREAKFAST + LUNCH = BRUNCH, +150 pts.
+    // Round 1, just welded: the first word of the seed-7 deck, +150 pts.
     startGame(state);
     state.deck = freshState(7).deck;
     state.round = 0;
-    // Find the brunch round in this deck and stage it as round 1.
-    const brunchAt = state.deck.findIndex((w) => w.blend === 'brunch');
-    if (brunchAt > 0) {
-      const [brunch] = state.deck.splice(brunchAt, 1);
-      state.deck.unshift(brunch);
-    }
     state.score = 150;
     state.streak = 1;
     state.hearts = 3;
@@ -251,7 +293,7 @@ function stageShot(shot) {
   if (shot === 'end') {
     startGame(state);
     state.screen = 'end';
-    state.score = 1240;
+    state.score = 1480;
     state.correct = 8;
     state.answered = 10;
     state.bestStreak = 5;

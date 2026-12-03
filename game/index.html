@@ -8,6 +8,12 @@
 </head>
 <body>
 <main id="app">
+  <div class="lab-shelf" aria-hidden="true">
+    <span class="flask f1">🧪</span><span class="flask f2">⚗️</span><span class="flask f3">🔬</span>
+    <span class="bubble b1"></span><span class="bubble b2"></span><span class="bubble b3"></span>
+    <span class="bubble b4"></span><span class="bubble b5"></span>
+    <span class="flask f4">🧫</span><span class="flask f5">🧪</span>
+  </div>
   <header>
     <h1>🧪 Blend Lab</h1>
     <p class="tagline">Fuse two words into one — a word game about portmanteaus.</p>
@@ -23,7 +29,7 @@
       <p class="example"><strong>BREAKFAST</strong> + <strong>LUNCH</strong> → <strong class="blend-word">BRUNCH</strong><br>
       <span class="anatomy"><span class="part-a">BR</span> from breakfast + <span class="part-b">UNCH</span> from lunch</span></p>
       <ul>
-        <li><strong>10 rounds</strong>, 25 seconds each. Faster welds score more.</li>
+        <li><strong>10 rounds</strong>, 25 seconds each at first — less time as the words get harder. Faster welds score more.</li>
         <li><strong>Streaks multiply</strong> your points — up to ×2.</li>
         <li><strong>3 hearts</strong>: a wrong weld or a timeout costs one.</li>
         <li><strong>Hints</strong> reveal the next letter for 15 pts.</li>
@@ -34,8 +40,13 @@
       <p class="twist"><strong>The twist:</strong> after every weld the lab shows the
       <em>anatomy</em> — which half of the new word came from which parent — so
       each round teaches you a new word to keep.</p>
+      <p class="difficulty"><strong>The climb:</strong> rounds 1–4 are <span class="tier t1">Warm-up</span>,
+      5–7 <span class="tier t2">Getting tricky</span>, 8–10 <span class="tier t3">Deep Lab</span> —
+      later words are longer, rarer, and the timer is shorter.</p>
+      <p class="book-label">From the lab book — 65 real portmanteaus:</p>
+      <p class="book-chips"><span>BRUNCH</span><span>SMOG</span><span>MOTEL</span><span>SPORK</span><span>GLAMPING</span><span>HACKATHON</span><span>CHORTLE</span><span>DOOMSCROLLING</span></p>
       <button id="start-btn" class="big-btn">▶ Start welding</button>
-      <p class="fine">30 portmanteaus in the lab book · no install · no network · plays offline</p>
+      <p class="fine">65 portmanteaus in the lab book · no install · no network · plays offline</p>
     </div>
   </section>
 
@@ -47,8 +58,10 @@
       <span id="streak">🔥 0</span>
       <span id="hearts">♥♥♥</span>
     </div>
+    <div id="round-dots" class="round-dots" aria-hidden="true"></div>
     <div class="timer"><div id="timer-fill"></div><span id="timer-num">25s</span></div>
-    <div class="card">
+    <div class="card play-card">
+      <p class="tier-line"><span id="tier-badge" class="tier t1">Warm-up</span> <span id="round-wordlen"></span></p>
       <div class="parents">
         <div class="parent"><div id="word-a" class="word">—</div><div id="def-a" class="def">—</div></div>
         <div class="plus">+</div>
@@ -66,8 +79,10 @@
 
   <!-- Feedback -->
   <section id="screen-feedback" class="screen hidden">
-    <div class="card">
+    <div class="card feedback-card">
+      <div id="confetti" class="confetti" aria-hidden="true"></div>
       <h2 id="fb-title">✓ Welded!</h2>
+      <p class="fb-points" id="fb-points"></p>
       <p class="fb-blend"><span id="fb-blend">—</span></p>
       <p id="fb-anatomy" class="fb-anatomy">—</p>
       <p id="fb-clue" class="fb-clue">—</p>
