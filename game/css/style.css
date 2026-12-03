@@ -1,0 +1,102 @@
+/* Blend Lab — warm lab-bench look: cream paper, ink text, two accent
+   colours that also mark the two halves of every welded word. */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f6efe3;
+  color: #2b2620;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+#app { max-width: 760px; margin: 0 auto; padding: 16px 20px 40px; }
+header { text-align: center; margin-bottom: 8px; }
+header h1 { font-size: 44px; margin: 8px 0 2px; letter-spacing: 1px; }
+.tagline { margin: 0; color: #6b5d4f; font-style: italic; font-size: 17px; }
+.hidden { display: none !important; }
+.card {
+  background: #fffdf7;
+  border: 2px solid #2b2620;
+  border-radius: 14px;
+  padding: 22px 26px;
+  box-shadow: 5px 5px 0 #2b2620;
+}
+h2 { margin: 0 0 12px; font-size: 26px; }
+.howto p, .howto li { font-size: 17px; line-height: 1.5; }
+.example {
+  background: #fdf3d8;
+  border: 1px dashed #b98a1d;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 19px;
+  text-align: center;
+}
+.blend-word { color: #b3541e; }
+.anatomy { font-size: 15px; color: #6b5d4f; }
+.part-a { color: #1d6fb8; font-weight: bold; }
+.part-b { color: #b3541e; font-weight: bold; }
+.controls { background: #eef4fb; border-radius: 8px; padding: 10px 14px; }
+kbd {
+  background: #2b2620; color: #fffdf7; border-radius: 5px;
+  padding: 2px 7px; font-family: inherit; font-size: 14px;
+}
+.twist { border-left: 4px solid #1d6fb8; padding-left: 12px; }
+.big-btn, .btn {
+  font-family: inherit; cursor: pointer;
+  border: 2px solid #2b2620; border-radius: 10px;
+  background: #ffd95e; color: #2b2620; font-weight: bold;
+}
+.big-btn { display: block; width: 100%; font-size: 21px; padding: 13px; margin-top: 16px; box-shadow: 3px 3px 0 #2b2620; }
+.big-btn:hover, .btn:hover { filter: brightness(0.95); }
+.btn { font-size: 16px; padding: 9px 16px; }
+.btn.primary { background: #1d6fb8; color: #fff; }
+.fine { font-size: 13px; color: #8a7a68; text-align: center; }
+/* HUD */
+.hud {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 18px; margin: 10px 2px; font-weight: bold;
+}
+#hearts { color: #d33; font-size: 20px; letter-spacing: 2px; }
+#hearts .lost { color: #d8cfc0; }
+.timer {
+  position: relative; height: 22px; background: #e7ddcb;
+  border: 2px solid #2b2620; border-radius: 11px; overflow: hidden; margin-bottom: 14px;
+}
+#timer-fill { height: 100%; width: 100%; background: #58a05c; transition: width 0.25s linear; }
+#timer-fill.low { background: #d33; }
+#timer-num {
+  position: absolute; right: 10px; top: 0; line-height: 20px;
+  font-size: 14px; font-weight: bold;
+}
+.parents { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.parent { text-align: center; }
+.word { font-size: 34px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+.parent:first-child .word { color: #1d6fb8; }
+.parent:last-child .word { color: #b3541e; }
+.def { font-size: 15px; color: #6b5d4f; font-style: italic; margin-top: 2px; }
+.plus { font-size: 34px; font-weight: bold; }
+.clue-line { text-align: center; font-size: 17px; margin: 16px 0 6px; }
+.tiles { display: flex; justify-content: center; gap: 6px; margin: 14px 0 4px; flex-wrap: wrap; }
+.tile {
+  width: 42px; height: 52px; line-height: 52px; text-align: center;
+  font-size: 28px; font-weight: bold; text-transform: uppercase;
+  background: #fff; border: 2px solid #2b2620; border-radius: 8px;
+}
+.tile.hinted { background: #fdf3d8; border-style: dashed; }
+.guess-count { text-align: center; color: #6b5d4f; margin: 4px 0 14px; }
+.actions { display: flex; justify-content: center; gap: 14px; }
+/* Feedback */
+.fb-good { color: #2e7d32; }
+.fb-bad { color: #c62828; }
+.fb-blend { font-size: 44px; text-align: center; margin: 8px 0; letter-spacing: 2px; }
+.fb-anatomy { text-align: center; font-size: 17px; }
+.fb-clue { text-align: center; font-style: italic; color: #6b5d4f; }
+.fb-score { text-align: center; font-weight: bold; }
+/* End */
+.grade { font-size: 24px; text-align: center; }
+.final-score { font-size: 30px; text-align: center; margin: 6px 0; }
+.end-stats { text-align: center; font-size: 17px; }
+.solved-label { font-weight: bold; margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 8px; }
+.chip {
+  background: #eef4fb; border: 1px solid #1d6fb8; color: #1d6fb8;
+  border-radius: 20px; padding: 4px 12px; font-weight: bold; font-size: 15px;
+}

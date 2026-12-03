@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blend Lab — fuse two words into one</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="app">
+  <header>
+    <h1>🧪 Blend Lab</h1>
+    <p class="tagline">Fuse two words into one — a word game about portmanteaus.</p>
+  </header>
+
+  <!-- Title / how-to-play -->
+  <section id="screen-title" class="screen">
+    <div class="card howto">
+      <h2>How to play</h2>
+      <p>Every round the lab hands you <strong>two words</strong> and a clue. Weld them
+      into a single new word — a <em>portmanteau</em> — and type it before the
+      timer runs out.</p>
+      <p class="example"><strong>BREAKFAST</strong> + <strong>LUNCH</strong> → <strong class="blend-word">BRUNCH</strong><br>
+      <span class="anatomy"><span class="part-a">BR</span> from breakfast + <span class="part-b">UNCH</span> from lunch</span></p>
+      <ul>
+        <li><strong>10 rounds</strong>, 25 seconds each. Faster welds score more.</li>
+        <li><strong>Streaks multiply</strong> your points — up to ×2.</li>
+        <li><strong>3 hearts</strong>: a wrong weld or a timeout costs one.</li>
+        <li><strong>Hints</strong> reveal the next letter for 15 pts.</li>
+      </ul>
+      <p class="controls"><strong>Controls:</strong> type letters on your keyboard,
+      <kbd>Backspace</kbd> to erase, <kbd>Enter</kbd> to weld. Mouse works too:
+      click the buttons.</p>
+      <p class="twist"><strong>The twist:</strong> after every weld the lab shows the
+      <em>anatomy</em> — which half of the new word came from which parent — so
+      each round teaches you a new word to keep.</p>
+      <button id="start-btn" class="big-btn">▶ Start welding</button>
+      <p class="fine">30 portmanteaus in the lab book · no install · no network · plays offline</p>
+    </div>
+  </section>
+
+  <!-- Play -->
+  <section id="screen-play" class="screen hidden">
+    <div class="hud">
+      <span id="round-label">Round 1 of 10</span>
+      <span>Score <strong id="score">0</strong></span>
+      <span id="streak">🔥 0</span>
+      <span id="hearts">♥♥♥</span>
+    </div>
+    <div class="timer"><div id="timer-fill"></div><span id="timer-num">25s</span></div>
+    <div class="card">
+      <div class="parents">
+        <div class="parent"><div id="word-a" class="word">—</div><div id="def-a" class="def">—</div></div>
+        <div class="plus">+</div>
+        <div class="parent"><div id="word-b" class="word">—</div><div id="def-b" class="def">—</div></div>
+      </div>
+      <p class="clue-line">💡 <span id="clue">—</span></p>
+      <div id="tiles" class="tiles"></div>
+      <p id="guess-count" class="guess-count">0/0 letters</p>
+      <div class="actions">
+        <button id="hint-btn" class="btn">💡 Hint (−15 pts)</button>
+        <button id="submit-btn" class="btn primary">Weld it! ⏎</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feedback -->
+  <section id="screen-feedback" class="screen hidden">
+    <div class="card">
+      <h2 id="fb-title">✓ Welded!</h2>
+      <p class="fb-blend"><span id="fb-blend">—</span></p>
+      <p id="fb-anatomy" class="fb-anatomy">—</p>
+      <p id="fb-clue" class="fb-clue">—</p>
+      <p id="fb-score" class="fb-score">—</p>
+      <button id="fb-next" class="big-btn">Next round →</button>
+    </div>
+  </section>
+
+  <!-- End -->
+  <section id="screen-end" class="screen hidden">
+    <div class="card">
+      <h2>Lab report</h2>
+      <p class="grade">🏅 <span id="end-grade">—</span></p>
+      <p class="final-score">Final score: <strong id="end-score">0</strong></p>
+      <p id="end-stats" class="end-stats">—</p>
+      <p class="solved-label">Blends you welded:</p>
+      <div id="end-solved" class="chips"></div>
+      <button id="again-btn" class="big-btn">↻ Weld again</button>
+      <p class="fine">Blend Lab — an original word game. Every blend is a real portmanteau.</p>
+    </div>
+  </section>
+</main>
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>
